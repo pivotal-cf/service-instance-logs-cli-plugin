@@ -48,13 +48,7 @@ func (c *Plugin) Run(cliConnection plugin.CliConnection, args []string) {
 
 	case serivceLogsCommand:
 		serviceInstanceName := getServiceInstanceName(positionalArgs, args[0])
-		var behaviour string
-		if recent {
-			behaviour = "Retrieving"
-		} else {
-			behaviour = "Connected, tailing"
-		}
-		runAction(cliConnection, fmt.Sprintf("%s logs for service instance %s", behaviour, format.Bold(format.Cyan(serviceInstanceName))), func() error {
+		runAction(cliConnection, logActionMessage(serviceInstanceName, recent), func() error {
 			logClientBuilder := logclient.NewLogClientBuilder().InsecureSkipVerify(skipSslValidation)
 			return logging.Logs(cliConnection, os.Stdout, serviceInstanceName, recent, logClientBuilder)
 		})
@@ -63,6 +57,14 @@ func (c *Plugin) Run(cliConnection plugin.CliConnection, args []string) {
 		os.Exit(0) // Ignore CLI-MESSAGE-UNINSTALL etc.
 
 	}
+}
+
+func logActionMessage(serviceInstanceName string, recent bool) string {
+	behaviour := "Connecting to"
+	if recent {
+		behaviour = "Retrieving"
+	}
+	return fmt.Sprintf("%s logs for service instance %s", behaviour, format.Bold(format.Cyan(serviceInstanceName)))
 }
 
 func getServiceInstanceName(args []string, operation string) string {
